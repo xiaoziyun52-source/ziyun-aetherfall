@@ -1,0 +1,45 @@
+{
+  "_说明": "复制为 assets/manifest.json 后生效。url 指向 .glb/.gltf 模型（相对游戏根目录）。任何条目缺失或加载失败都会静默回退到程序化模型，不影响游玩。动画按名字模糊映射 idle/run/attack/cast/death，缺失动画时回退程序化动画。",
+  "characters": {
+    "boss": {
+      "castShadow": true,
+      "emissiveIntensity": 1.2,
+      "flatShading": true,
+      "rotationY": 0,
+      "targetHeight": 5.4,
+      "url": "assets/monsters/boss.glb"
+    },
+    "brute": {
+      "castShadow": true,
+      "emissiveIntensity": 1.0,
+      "flatShading": true,
+      "rotationY": 0,
+      "targetHeight": 3.1,
+      "url": "assets/monsters/brute.glb"
+    },
+    "mage": {
+      "castShadow": true,
+      "emissiveIntensity": 1.0,
+      "flatShading": true,
+      "rotationY": 0,
+      "targetHeight": 2.35,
+      "url": "assets/characters/mage.glb"
+    },
+    "skeleton": {
+      "castShadow": true,
+      "emissiveIntensity": 1.0,
+      "flatShading": true,
+      "rotationY": 0,
+      "targetHeight": 2.3,
+      "url": "assets/monsters/skeleton.glb"
+    },
+    "warlock": {
+      "castShadow": true,
+      "emissiveIntensity": 1.2,
+      "flatShading": true,
+      "rotationY": 0,
+      "targetHeight": 2.9,
+      "url": "assets/monsters/warlock.glb"
+    }
+  }
+}

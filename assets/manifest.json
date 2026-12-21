@@ -1,0 +1,33 @@
+{
+  "_说明": "2026-12-21 Tripo H2.5 小样本三件套接入：法师+骷髅兵+水晶簇已生成并减面（原文件在 assets/_originals/）。未登记角色自动用程序化模型。",
+  "characters": {
+    "skeleton": {
+      "castShadow": true,
+      "emissiveIntensity": 1.0,
+      "flatShading": false,
+      "rotationY": 0,
+      "targetHeight": 2.3,
+      "url": "assets/monsters/skeleton.glb"
+    },
+    "mage": {
+      "url": "assets/characters/mage.glb",
+      "targetHeight": 2.35,
+      "rotationY": 0,
+      "flatShading": false,
+      "emissiveIntensity": 1.0,
+      "castShadow": true
+    }
+  },
+  "props": {
+    "crystal_cluster": {
+      "castShadow": true,
+      "emissiveColor": "#0891b2",
+      "emissiveIntensity": 0.7,
+      "flatShading": false,
+      "rotationY": 0,
+      "targetHeight": 2.0,
+      "url": "assets/props/prop_crystal_cluster.glb",
+      "roughness": 0.35
+    }
+  }
+}
