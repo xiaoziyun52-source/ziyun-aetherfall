@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>星辉法典 Aetherfall</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%2322d3ee' stroke-width='2'/%3E%3Cpath d='M16 6l2.4 7.6L26 16l-7.6 2.4L16 26l-2.4-7.6L6 16l7.6-2.4z' fill='%23a78bfa'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three.module.js",
+  "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body>
+<canvas id="game-canvas"></canvas>
+
+<!-- 受击红屏 / 低血量 -->
+<div id="vignette"></div>
+<div id="lowhp"></div>
+
+<!-- 浮动伤害数字与敌人血条层 -->
+<div id="float-layer"></div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="top-left" class="glass">
+    <div id="wave-label">第 1 波</div>
+    <div id="wave-sub">敌人 0 · 击杀 0</div>
+  </div>
+  <div id="top-right">
+    <button id="btn-mute" class="icon-btn glass" title="静音 (M)" aria-label="静音">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="snd-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+    </button>
+    <button id="btn-pause" class="icon-btn glass" title="暂停 (Esc)" aria-label="暂停">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    </button>
+  </div>
+
+  <div id="boss-bar" class="hidden">
+    <div id="boss-name">奥术巨像 · 守望者</div>
+    <div id="boss-track"><div id="boss-fill"></div><div id="boss-ghost"></div></div>
+  </div>
+
+  <div id="banner" class="hidden"><div id="banner-title"></div><div id="banner-sub"></div></div>
+
+  <div id="bottom-hud">
+    <div id="vitals" class="glass">
+      <div class="vital-row">
+        <span class="vital-tag hp-tag">生命</span>
+        <div class="bar-track"><div id="hp-fill"></div><div id="shield-fill"></div><span id="hp-text">100 / 100</span></div>
+      </div>
+      <div class="vital-row">
+        <span class="vital-tag mp-tag">法力</span>
+        <div class="bar-track"><div id="mp-fill"></div><span id="mp-text">100 / 100</span></div>
+      </div>
+    </div>
+
+    <div id="skill-bar">
+      <div class="skill glass" id="skill-basic" title="火球术（鼠标左键）">
+        <svg viewBox="0 0 24 24"><path d="M12 2c1 4-3 5.5-3 9a4.5 4.5 0 0 0 9 0c0-2-1-3.5-2-5-.3 1.2-1 2-2 2.5C14.5 6 13.5 3.5 12 2z" fill="#fb923c"/><path d="M12 21a3 3 0 0 1-3-3c0-2 1.5-3 3-5 1.5 2 3 3 3 5a3 3 0 0 1-3 3z" fill="#fbbf24"/></svg>
+        <span class="skill-name">火球</span><span class="key-tag">左键</span>
+        <div class="cd-mask"></div><span class="cd-text"></span>
+      </div>
+      <div class="skill glass" id="skill-q" title="冰霜新星（Q）：范围伤害并冻结周围敌人，消耗 25 法力">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10M12 2l-2.5 3M12 2l2.5 3M12 22l-2.5-3M12 22l2.5-3"/></svg>
+        <span class="skill-name">冰霜新星</span><span class="key-tag">Q</span>
+        <div class="cd-mask"></div><span class="cd-text"></span>
+      </div>
+      <div class="skill glass" id="skill-e" title="奥术闪现（E）：向鼠标方向瞬移并获得护盾，消耗 20 法力">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="rgba(167,139,250,.35)"/></svg>
+        <span class="skill-name">奥术闪现</span><span class="key-tag">E</span>
+        <div class="cd-mask"></div><span class="cd-text"></span>
+      </div>
+      <div class="skill glass ult" id="skill-r" title="星陨（R）：召唤陨石雨轰击鼠标区域，消耗 40 法力">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="15" r="5" fill="#fb923c"/><path d="M12 11 21 2M9.5 9.5 17 2M6 12l6.5-8" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="skill-name">星陨</span><span class="key-tag">R</span>
+        <div class="cd-mask"></div><span class="cd-text"></span>
+      </div>
+      <div class="skill glass small" id="skill-dash" title="闪避冲刺（空格）：短暂无敌">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9M3 12h13M3 16h9M14 6l6 6-6 6"/></svg>
+        <span class="skill-name">闪避</span><span class="key-tag">空格</span>
+        <div class="cd-mask"></div><span class="cd-text"></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="hint-bar">WASD 移动 · 左键火球 · Q 冰霜新星 · E 闪现 · R 星陨 · 空格闪避 · Shift 疾跑 · 滚轮缩放</div>
+</div>
+
+<!-- 开始界面 -->
+<div id="menu" class="overlay">
+  <div class="panel glass-strong">
+    <div class="title-rune">
+      <svg viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="#22d3ee" stroke-width="1.6"><circle cx="32" cy="32" r="28" opacity=".55"/><circle cx="32" cy="32" r="20" opacity=".8"/><path d="M32 12l4.7 13.3L50 30l-13.3 4.7L32 48l-4.7-13.3L14 30l13.3-4.7z" fill="rgba(34,211,238,.18)"/><circle cx="32" cy="32" r="3.4" fill="#a78bfa" stroke="none"/></svg>
+    </div>
+    <h1>星辉法典</h1>
+    <div class="subtitle">A E T H E R F A L L</div>
+    <p class="lore">月下的魔法森林遗迹中，守望者已经苏醒。<br>撑过三波亡灵与蛮兽的围攻，击碎奥术巨像的核心。</p>
+    <div class="controls-grid">
+      <div><span class="kbd">W A S D</span> 移动（Shift 疾跑）</div>
+      <div><span class="kbd">鼠标左键</span> 火球术</div>
+      <div><span class="kbd">Q</span> 冰霜新星 · 冻结周围</div>
+      <div><span class="kbd">E</span> 奥术闪现 · 获得护盾</div>
+      <div><span class="kbd">R</span> 星陨 · 陨石雨</div>
+      <div><span class="kbd">空格</span> 闪避冲刺（无敌帧）</div>
+      <div><span class="kbd">滚轮</span> 缩放视角</div>
+      <div><span class="kbd">Esc / M</span> 暂停 / 静音</div>
+    </div>
+    <button id="btn-start" class="primary-btn">进入遗迹</button>
+    <div class="menu-foot">击败敌人会掉落生命与法力光球，走近即可拾取</div>
+  </div>
+</div>
+
+<!-- 暂停 -->
+<div id="pause" class="overlay hidden">
+  <div class="panel glass-strong small-panel">
+    <h2>已暂停</h2>
+    <p class="lore">星辉暂时停滞。</p>
+    <button id="btn-resume" class="primary-btn">继续战斗</button>
+    <button id="btn-restart-pause" class="ghost-btn">重新开始</button>
+  </div>
+</div>
+
+<!-- 结算 -->
+<div id="result" class="overlay hidden">
+  <div class="panel glass-strong small-panel">
+    <h2 id="result-title">胜利</h2>
+    <p class="lore" id="result-sub"></p>
+    <div id="result-stats"></div>
+    <button id="btn-again" class="primary-btn">再来一局</button>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

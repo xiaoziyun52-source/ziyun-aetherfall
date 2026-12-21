@@ -1,0 +1,14 @@
+{
+  "name": "aetherfall-arpg",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "星辉法典 Aetherfall — 等距俯视角魔法 ARPG 原型 (Three.js)",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "test": "node tests/run.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.57.0"
+  }
+}
